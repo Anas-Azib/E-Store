@@ -33,9 +33,37 @@ function assertNoSecretKeyInFrontendEnv(envDir: string): void {
   }
 }
 
+/**
+ * Fail the build when the app cannot possibly work at runtime.
+ *
+ * Without this, a deploy with missing variables succeeds and ships a bundle
+ * that throws on first paint — the user sees a white screen and a console
+ * error, which is a slow and confusing way to learn the platform's environment
+ * was not configured. Better to stop here, where the message can name the
+ * variables and where to put them.
+ */
+function assertRequiredEnv(env: Record<string, string>, mode: string): void {
+  if (mode !== 'production') return;
+
+  const missing = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'].filter(
+    (name) => !env[name]?.trim(),
+  );
+  if (missing.length === 0) return;
+
+  throw new Error(
+    `\n\nRefusing to build: required environment variable(s) missing — ${missing.join(', ')}.\n\n` +
+      'Set them where the build runs:\n' +
+      '  • Vercel  -> Project Settings -> Environment Variables\n' +
+      '  • locally -> apps/web/.env  (copy apps/web/.env.example)\n\n' +
+      'The VITE_ prefix is required for these — it is what exposes them to the browser.\n' +
+      'Do not copy the names from apps/server/.env; that file belonged to the retired API.\n',
+  );
+}
+
 export default defineConfig(({ mode }) => {
   const envDir = __dirname;
   assertNoSecretKeyInFrontendEnv(envDir);
+  assertRequiredEnv(loadEnv(mode, envDir, 'VITE_'), mode);
 
   // Not a leak — nothing here exposes it — but a secret key in the frontend's
   // build environment (e.g. added to the wrong Vercel project) means it is
