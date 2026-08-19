@@ -65,14 +65,28 @@ export default defineConfig(({ mode }) => {
   assertNoSecretKeyInFrontendEnv(envDir);
   assertRequiredEnv(loadEnv(mode, envDir, 'VITE_'), mode);
 
-  // Not a leak — nothing here exposes it — but a secret key in the frontend's
-  // build environment (e.g. added to the wrong Vercel project) means it is
-  // somewhere it does not belong. Say so rather than passing over it.
-  if (process.env.MOYASAR_SECRET_KEY) {
+  // Not a leak — none of these are exposed to the bundle — but a backend secret
+  // in the frontend's build environment means it is sitting somewhere it does
+  // not belong, readable by anyone with access to the project. Name it.
+  const BACKEND_SECRETS: ReadonlyArray<{ name: string; what: string }> = [
+    { name: 'MOYASAR_SECRET_KEY', what: 'a Supabase Edge Function secret' },
+    {
+      name: 'SUPABASE_SERVICE_ROLE_KEY',
+      what: 'a server-only key that bypasses every RLS policy',
+    },
+  ];
+
+  const strays = BACKEND_SECRETS.filter((secret) => Boolean(process.env[secret.name]));
+
+  if (strays.length > 0) {
     console.warn(
-      '\n[techPlus] MOYASAR_SECRET_KEY is set in this build environment.\n' +
-        '           The storefront never uses it and it is NOT bundled, but it does not belong\n' +
-        '           on this project — it is a Supabase Edge Function secret. Remove it.\n',
+      `\n[techPlus] Backend secret(s) found in this build environment: ${strays
+        .map((secret) => secret.name)
+        .join(', ')}.\n` +
+        '           They are NOT bundled — the storefront never reads them — but they do not\n' +
+        '           belong on a frontend project. Remove them from the hosting platform:\n' +
+        strays.map((secret) => `             • ${secret.name} is ${secret.what}\n`).join('') +
+        '           Only VITE_* variables and MOYASAR_PUBLISHABLE_KEY belong here.\n',
     );
   }
 
