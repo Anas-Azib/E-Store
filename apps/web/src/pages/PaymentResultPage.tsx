@@ -4,11 +4,11 @@ import { AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Badge, Button, Card, LoadingBlock } from '@estore/ui';
 import { formatCurrency, getErrorMessage, shortId } from '@estore/utils';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { orderService, paymentService, type SettlementResult } from '../services';
+import { orderService, settleAndReconcile, type SettlementResult } from '../services';
 import { PageHeader } from '../components/common/PageHeader';
 import { useCart } from '../store/CartProvider';
 
-type Phase = 'verifying' | 'paid' | 'failed' | 'error';
+type Phase = 'verifying' | 'paid' | 'pending' | 'failed' | 'error';
 
 /**
  * `/payment/result?id=<moyasar payment>&order_id=<order>`
@@ -38,13 +38,22 @@ export function PaymentResultPage() {
     setPhase('verifying');
     setMessage(null);
     try {
-      const settlement = await paymentService.verify(orderId, paymentId);
+      // Reconciles against the order if verification itself fails: the webhook
+      // may already have settled it, and a paid order must never be reported
+      // as a failure just because this one call did not get through.
+      const { result: settlement } = await settleAndReconcile(orderId, paymentId);
       setResult(settlement);
 
       if (settlement.outcome === 'paid' || settlement.outcome === 'already_paid') {
         setPhase('paid');
         // The order consumed the cart at creation; resync so the badge clears.
         void refresh();
+      } else if (settlement.outcome === 'pending') {
+        setPhase('pending');
+        setMessage(
+          'Your bank is still processing this payment. Nothing further is needed from you — ' +
+            'the order updates automatically once the payment settles.',
+        );
       } else {
         setPhase('failed');
         setMessage(
@@ -55,7 +64,11 @@ export function PaymentResultPage() {
       }
     } catch (error) {
       setPhase('error');
-      setMessage(getErrorMessage(error, 'We could not confirm your payment.'));
+      setMessage(
+        `${getErrorMessage(error, 'We could not confirm your payment.')} ` +
+          'If your bank has taken the payment it will still be applied — open the order from ' +
+          'your account in a moment to check.',
+      );
     }
   }, [orderId, paymentId, providerHint, refresh]);
 
@@ -148,6 +161,33 @@ export function PaymentResultPage() {
             </Link>
             <Link to="/#explore">
               <Button variant="ghost">Continue shopping</Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (phase === 'pending') {
+    return (
+      <div className="page page--narrow">
+        <PageHeader eyebrow="Payment" title="Payment is still processing" />
+        <Card padded className="pay-result">
+          <p className="pay-result__lead">{message}</p>
+          <div className="kv">
+            <span className="kv__key">Order number</span>
+            <span className="kv__value u-mono">#{shortId(orderId)}</span>
+          </div>
+          <div className="kv">
+            <span className="kv__key">Payment reference</span>
+            <span className="kv__value u-mono">{paymentId}</span>
+          </div>
+          <div className="pay-result__actions">
+            <Button variant="primary" leftIcon={<RefreshCw size={15} />} onClick={() => void verify()}>
+              Check again
+            </Button>
+            <Link to={`/orders/${orderId}`}>
+              <Button variant="secondary">View your order</Button>
             </Link>
           </div>
         </Card>

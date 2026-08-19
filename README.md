@@ -358,13 +358,41 @@ paid, granted to `service_role` alone so no browser session can call it.
 
 ### 3. Deploy the Edge Functions
 
+**a. Link the project**
+
 ```bash
 npx supabase login
 npx supabase link --project-ref gmxnpcdpuzgkdclxnrlq
+```
 
-cp supabase/functions/.env.example supabase/functions/.env   # add your sk_test_… key
-npm run functions:secrets                                     # uploads them to Supabase
-npm run functions:deploy                                      # verify-payment + moyasar-webhook
+**b. Create the secrets file**
+
+```bash
+cp supabase/functions/.env.example supabase/functions/.env
+```
+
+**c. Edit `supabase/functions/.env` in your editor** and fill in two values:
+
+```env
+MOYASAR_SECRET_KEY=sk_test_your_secret_key
+MOYASAR_WEBHOOK_SECRET=a-long-random-string-you-invent
+```
+
+`MOYASAR_WEBHOOK_SECRET` is a **password you make up**, not a URL and not a Moyasar key. It is how
+the webhook endpoint recognises a genuine request. Generate one with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+You will paste this same string into the Moyasar dashboard later, in the webhook's *Secret token*
+field. The webhook *URL* is a different thing entirely and goes in the dashboard only.
+
+**d. Upload and deploy**
+
+```bash
+npm run functions:secrets   # sends the file's contents to Supabase
+npm run functions:deploy    # deploys verify-payment + moyasar-webhook
 ```
 
 `supabase/functions/.env` is git-ignored. `supabase/config.toml` already sets `verify_jwt = false`
@@ -487,12 +515,26 @@ Run the two migrations (see [Supabase setup](#supabase-setup)) and add each depl
 No CORS configuration is needed: Supabase already allows browser origins, and the anon key is
 designed to be public.
 
+### There is no Render step
+
+Earlier revisions deployed an Express API to Render. That server has been retired — its
+responsibilities live in Supabase now (see [How it works](#how-it-works)) — so **nothing in this
+repository deploys to Render**, and `render.yaml` has been removed. `apps/server` is excluded from
+the workspace and never built.
+
 ### Deploy order
 
-1. Run the migrations in Supabase.
-2. Deploy the storefront and the admin app to Vercel with the variables above.
-3. Add both origins to Supabase's redirect URL list.
-4. `npm run verify` against the project to confirm the policies hold.
+1. Run the migrations in Supabase (`0001` → `0005`).
+2. Deploy the Edge Functions and set their secrets (see
+   [Moyasar payment integration](#moyasar-payment-integration)).
+3. Deploy the storefront and the admin app to Vercel with the variables above.
+4. Add both origins to Supabase's redirect URL list.
+5. `npm run verify` against the project to confirm the policies hold.
+
+> **Turborepo note.** Turbo 2 passes only the environment variables declared in `turbo.json`'s
+> `tasks.build.env`. A variable set in Vercel but missing from that list is silently absent at build
+> time. `MOYASAR_PUBLISHABLE_KEY` is declared there — add any future build-time variable to the same
+> list or it will not reach the bundle.
 
 ## Security model
 

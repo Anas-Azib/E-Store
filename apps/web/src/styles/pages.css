@@ -999,20 +999,130 @@
   color: var(--text-muted);
 }
 
-/* Moyasar renders its own markup; align it with the store's controls without
-   fighting the widget's internals. */
+/* --------------------------------------------------- Moyasar form theming
+   The widget ships a light theme whose inputs are hard-coded to #fff, which
+   reads as a white slab in dark mode.
+
+   Moyasar defends those rules with a triple-repeated id selector
+   (`#mysr-form-form-el#mysr-form-form-el#mysr-form-form-el …`), so ordinary
+   class overrides lose on specificity no matter where they appear. These rules
+   repeat that prefix to match it, and add `!important` because several of the
+   widget's own declarations use it too.
+
+   Only colour, radius and typography are touched — layout and behaviour are
+   left entirely to Moyasar.
+   -------------------------------------------------------------------------- */
+
 .mysr-form {
   width: 100%;
 }
-.mysr-form input,
-.mysr-form select {
+
+/* Text inputs — the ones that were white. */
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm input.mysr-form-input,
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm input.mysr-form-input[type='text'],
+.mysr-form input.mysr-form-input,
+.mysr-form input.mysr-form-input[type='text'] {
+  background-color: var(--bg-elevated) !important;
+  color: var(--text) !important;
   font-family: var(--font-sans) !important;
   border-radius: var(--radius-sm) !important;
+  box-shadow: inset 0 0 0 1px var(--border) !important;
+  caret-color: var(--accent) !important;
 }
-.mysr-form button[type='submit'] {
+
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm input.mysr-form-input::placeholder,
+.mysr-form input.mysr-form-input::placeholder {
+  color: var(--text-subtle) !important;
+}
+
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm input.mysr-form-input:hover,
+.mysr-form input.mysr-form-input:hover {
+  box-shadow: inset 0 0 0 1px var(--border-strong) !important;
+}
+
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm input.mysr-form-input:focus,
+.mysr-form input.mysr-form-input:focus {
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 0 0 3px var(--accent-quiet) !important;
+  outline: none !important;
+}
+
+/* Validation state keeps the store's danger colour rather than the widget's. */
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm input.mysr-form-inputError,
+.mysr-form input.mysr-form-inputError {
+  box-shadow: inset 0 0 0 1px var(--danger) !important;
+}
+
+/* Field labels were near-black on a dark surface. Moyasar guards these with the
+   id prefix *and* `[payment-form=true]`, so the override has to carry both —
+   `!important` alone loses to the higher-specificity rule. */
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm[payment-form='true'] .mysr-form-label,
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm[payment-form='true'] label.mysr-form-label,
+.mysr-form .mysr-form-label,
+.mysr-form label {
+  color: var(--text-muted) !important;
+  font-family: var(--font-sans) !important;
+}
+
+/* Footer text and links sit on the same dark surface. */
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm[payment-form='true'] div.mysr-form-footer,
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm[payment-form='true'] div.mysr-form-footer a,
+.mysr-form .mysr-form-footer,
+.mysr-form .mysr-form-footer a {
+  color: var(--text-subtle) !important;
+}
+
+html #mysr-form-form-el#mysr-form-form-el#mysr-form-form-el.mysr-form-moyasarForm[payment-form='true'] div.mysr-form-configNotice,
+.mysr-form .mysr-form-configNotice,
+.mysr-form .mysr-form-noticeItem {
+  color: var(--text-muted) !important;
+}
+
+.mysr-form .mysr-form-formError,
+.mysr-form .mysr-form-inputAlert {
+  color: var(--danger) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.mysr-form .mysr-form-dividerLine {
+  border-top-color: var(--border) !important;
+}
+
+.mysr-form .mysr-form-dividerParagraph {
+  color: var(--text-subtle) !important;
+  background: transparent !important;
+}
+
+/* Submit button adopts the store's accent instead of Moyasar's blue. */
+.mysr-form .mysr-form-button {
+  background-color: var(--accent) !important;
+  color: var(--accent-text) !important;
   border-radius: var(--radius-sm) !important;
   font-family: var(--font-sans) !important;
   font-weight: var(--weight-semibold) !important;
+  font-size: var(--text-md) !important;
+  box-shadow: none !important;
+}
+.mysr-form .mysr-form-button:hover {
+  background-color: var(--accent-hover) !important;
+}
+/* Busy / success / failure states are meaningful — leave their colours alone,
+   only match the shape. */
+.mysr-form .mysr-form-button.mysr-form-busy,
+.mysr-form .mysr-form-button.mysr-form-success,
+.mysr-form .mysr-form-button.mysr-form-fail {
+  background-color: revert !important;
+  color: #fff !important;
+}
+
+/* Card-network icons are dark artwork on a light chip; lift them in dark mode. */
+[data-theme='dark'] .mysr-form .mysr-form-ccIcon {
+  filter: brightness(1.15) saturate(1.05);
+}
+
+[data-theme='dark'] .mysr-form .mysr-form-ccIconDisabled {
+  opacity: 0.35;
 }
 
 /* ---------------------------------------------------------------- result */

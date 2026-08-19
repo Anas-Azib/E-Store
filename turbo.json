@@ -3,8 +3,10 @@
   "ui": "stream",
   "globalEnv": [
     "NODE_ENV",
-    "PORT",
-    "CI"
+    "CI",
+    "VERCEL",
+    "VERCEL_ENV",
+    "VERCEL_URL"
   ],
   "globalDependencies": [
     "tsconfig.json",
@@ -12,23 +14,29 @@
   ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env.production", ".env"],
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env.production",
+        ".env"
+      ],
       "env": [
         "VITE_SUPABASE_URL",
         "VITE_SUPABASE_ANON_KEY",
-        "VITE_API_URL",
         "VITE_SITE_NAME",
-        "SUPABASE_URL",
-        "SUPABASE_ANON_KEY",
-        "SUPABASE_SERVICE_ROLE_KEY",
-        "CLIENT_URL",
-        "ADMIN_URL"
+        "VITE_SUPPORT_EMAIL",
+        "MOYASAR_PUBLISHABLE_KEY"
       ],
-      "outputs": ["dist/**"]
+      "outputs": [
+        "dist/**"
+      ]
     },
     "check-types": {
-      "dependsOn": ["^check-types"],
+      "dependsOn": [
+        "^check-types"
+      ],
       "outputs": []
     },
     "dev": {

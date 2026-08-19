@@ -43,7 +43,12 @@ function loadStylesheet(): void {
   link.rel = 'stylesheet';
   link.href = MPF_CSS;
   link.dataset.moyasar = 'true';
-  document.head.appendChild(link);
+
+  // Inserted FIRST, not appended. Appending puts Moyasar's sheet after the
+  // app's, so any rule of equal specificity would win on source order and the
+  // widget would keep its light theme. Loading it first makes the store's
+  // styles the later — and therefore winning — declaration.
+  document.head.insertBefore(link, document.head.firstChild);
 }
 
 /** Loads the widget once per page, reusing the same promise for every caller. */

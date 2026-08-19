@@ -1,27 +1,47 @@
 /** Shared HTTP shape for the payment functions, matching the app's ApiResponse. */
 
-export const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+/**
+ * Headers the browser is allowed to send.
+ *
+ * This list must cover every header supabase-js attaches, including any custom
+ * one the app configures — `x-application-name` is set globally by our client
+ * factory. A header missing here fails the CORS preflight, and the real request
+ * is then never sent at all: the caller sees a network error rather than any
+ * response we produced, which is impossible to diagnose from the app side.
+ *
+ * The request's own `Access-Control-Request-Headers` is reflected when present,
+ * so a future header cannot reintroduce that failure.
+ */
+const DEFAULT_ALLOWED_HEADERS =
+  'authorization, x-client-info, apikey, content-type, x-application-name, x-supabase-api-version';
 
-export function ok<T>(data: T, status = 200): Response {
+export function corsHeaders(request?: Request): Record<string, string> {
+  const requested = request?.headers.get('access-control-request-headers');
+  return {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': requested ?? DEFAULT_ALLOWED_HEADERS,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin, Access-Control-Request-Headers',
+  };
+}
+
+export function ok<T>(data: T, status = 200, request?: Request): Response {
   return new Response(JSON.stringify({ ok: true, data }), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...corsHeaders(request), 'Content-Type': 'application/json' },
   });
 }
 
-export function fail(code: string, message: string, status = 400): Response {
+export function fail(code: string, message: string, status = 400, request?: Request): Response {
   return new Response(JSON.stringify({ ok: false, error: { code, message } }), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...corsHeaders(request), 'Content-Type': 'application/json' },
   });
 }
 
-export function preflight(): Response {
-  return new Response('ok', { headers: corsHeaders });
+export function preflight(request?: Request): Response {
+  return new Response('ok', { headers: corsHeaders(request) });
 }
 
 /**

@@ -37,6 +37,17 @@ export default defineConfig(({ mode }) => {
   const envDir = __dirname;
   assertNoSecretKeyInFrontendEnv(envDir);
 
+  // Not a leak — nothing here exposes it — but a secret key in the frontend's
+  // build environment (e.g. added to the wrong Vercel project) means it is
+  // somewhere it does not belong. Say so rather than passing over it.
+  if (process.env.MOYASAR_SECRET_KEY) {
+    console.warn(
+      '\n[techPlus] MOYASAR_SECRET_KEY is set in this build environment.\n' +
+        '           The storefront never uses it and it is NOT bundled, but it does not belong\n' +
+        '           on this project — it is a Supabase Edge Function secret. Remove it.\n',
+    );
+  }
+
   // Deliberately narrow: this prefix can match MOYASAR_PUBLISHABLE_KEY and
   // nothing else. MOYASAR_SECRET_KEY cannot be picked up even by accident.
   const env = loadEnv(mode, envDir, 'MOYASAR_PUBLISHABLE');

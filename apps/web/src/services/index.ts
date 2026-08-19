@@ -130,5 +130,5 @@ export const accountService = {
 };
 
 export { supportService } from './support';
-export { paymentService, isOrderPaid } from './payment';
+export { paymentService, isOrderPaid, settleAndReconcile } from './payment';
 export type { SettlementOutcome, SettlementResult } from './payment';
