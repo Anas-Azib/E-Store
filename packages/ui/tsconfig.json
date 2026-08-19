@@ -1,0 +1,15 @@
+{
+  "extends": "@estore/config/tsconfig.react.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "types": [],
+    "allowImportingTsExtensions": false
+  },
+  "references": [{ "path": "../types" }, { "path": "../utils" }],
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

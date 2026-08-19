@@ -1,0 +1,35 @@
+{
+  "name": "estore",
+  "private": true,
+  "version": "1.0.0",
+  "description": "techPlus E-Store \u2014 full-stack technology storefront (physical + digital products)",
+  "workspaces": [
+    "apps/web",
+    "apps/admin",
+    "packages/*"
+  ],
+  "packageManager": "npm@11.16.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=@estore/web",
+    "build:admin": "turbo run build --filter=@estore/admin",
+    "check-types": "turbo run check-types",
+    "lint": "turbo run check-types",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "seed": "node --env-file-if-exists=.env scripts/seed.mjs",
+    "verify": "node scripts/verify.mjs",
+    "seed:sql": "node scripts/generate-seed-sql.mjs",
+    "placeholders": "node scripts/generate-placeholders.mjs",
+    "functions:deploy": "npx supabase functions deploy verify-payment moyasar-webhook",
+    "functions:secrets": "npx supabase secrets set --env-file supabase/functions/.env"
+  },
+  "devDependencies": {
+    "turbo": "^2.10.11",
+    "typescript": "^5.9.3",
+    "@types/node": "^22.13.0"
+  }
+}

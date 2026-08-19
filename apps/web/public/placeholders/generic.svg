@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="techPlus product image placeholder">
+  <title>techPlus — product image placeholder</title>
+  <style>
+    .bg { fill: #12151d; }
+    .grid { stroke: #ffffff; stroke-opacity: .05; }
+    .frame { stroke: #ffffff; stroke-opacity: .12; fill: none; }
+    .glyph { stroke: #7f8aa3; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .label { fill: #9aa4ba; font: 600 15px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .22em; }
+    .caption { fill: #6b7488; font: 500 17px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .01em; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #eef0f4; }
+      .grid { stroke: #0a0f1c; stroke-opacity: .05; }
+      .frame { stroke: #0a0f1c; stroke-opacity: .12; }
+      .glyph { stroke: #7a8397; }
+      .label { fill: #6d7688; }
+      .caption { fill: #8a92a3; }
+    }
+  </style>
+  <rect class="bg" width="640" height="480"/>
+  <g class="grid">
+    <path d="M40 0v480"/><path d="M80 0v480"/><path d="M120 0v480"/><path d="M160 0v480"/><path d="M200 0v480"/><path d="M240 0v480"/><path d="M280 0v480"/><path d="M320 0v480"/><path d="M360 0v480"/><path d="M400 0v480"/><path d="M440 0v480"/><path d="M480 0v480"/><path d="M520 0v480"/><path d="M560 0v480"/><path d="M600 0v480"/>
+    <path d="M0 40h640"/><path d="M0 80h640"/><path d="M0 120h640"/><path d="M0 160h640"/><path d="M0 200h640"/><path d="M0 240h640"/><path d="M0 280h640"/><path d="M0 320h640"/><path d="M0 360h640"/><path d="M0 400h640"/><path d="M0 440h640"/>
+  </g>
+  <rect class="frame" x="24.5" y="24.5" width="591" height="431" rx="14"/>
+  <g class="glyph" transform="translate(320 208)"><rect x="-26" y="-26" width="52" height="52" rx="6"/><rect x="-13" y="-13" width="26" height="26" rx="3"/><path d="M-14-34v8M0-34v8M14-34v8M-14 26v8M0 26v8M14 26v8M-34-14h8M-34 0h8M-34 14h8M26-14h8M26 0h8M26 14h8"/></g>
+  <text class="label" x="320" y="308" text-anchor="middle">PRODUCT IMAGE</text>
+  <text class="caption" x="320" y="340" text-anchor="middle">techPlus</text>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "extends": "@estore/config/tsconfig.node.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "noEmit": true
+  },
+  "references": [
+    { "path": "../../packages/types" },
+    { "path": "../../packages/utils" },
+    { "path": "../../packages/database" }
+  ],
+  "include": ["src/**/*.ts"]
+}

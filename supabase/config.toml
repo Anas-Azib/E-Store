@@ -1,0 +1,17 @@
+# Supabase project configuration.
+#
+# `project_id` is your project ref — the subdomain of your Supabase URL:
+#   https://gmxnpcdpuzgkdclxnrlq.supabase.co  ->  gmxnpcdpuzgkdclxnrlq
+project_id = "gmxnpcdpuzgkdclxnrlq"
+
+[functions.verify-payment]
+# The storefront calls this with the customer's session, and the function
+# re-checks that the order belongs to them. Keep JWT verification on.
+verify_jwt = true
+
+[functions.moyasar-webhook]
+# Moyasar is a third party and cannot present a Supabase JWT, so the platform's
+# JWT gate must be off for this route. It is not unauthenticated: the function
+# rejects any request whose `secret_token` does not match MOYASAR_WEBHOOK_SECRET,
+# and it re-fetches the payment from Moyasar before touching an order.
+verify_jwt = false
