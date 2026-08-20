@@ -13,7 +13,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useIsMobile } from '@estore/ui';
-import { gsap, prefersReducedMotion } from '../../lib/gsap';
+import { gsap, prefersReducedMotion, scrollToTarget } from '../../lib/gsap';
 import { useUI } from '../../store/UIProvider';
 import { useAuth } from '../../store/AuthProvider';
 import { useCart } from '../../store/CartProvider';
@@ -165,18 +165,32 @@ export function NavShell() {
    * the rail instead, giving the grid more room — the shortcut the brief asks
    * for, without ever leaving the route.
    */
+  /**
+   * Explore toggles between the two navigation states. Pressing it while
+   * already in the store returns to the intro rather than reloading the page
+   * the visitor is looking at. Collapsing the rail has its own control in the
+   * footer, so nothing is lost by giving this one a single clear meaning.
+   */
   const goToExplore = useCallback(() => {
-    if (isExplore && !isMobile) {
-      toggleSidebar();
+    if (isExplore) {
+      navigate('/');
       return;
     }
     navigate('/explore');
-  }, [isExplore, isMobile, navigate, toggleSidebar]);
+  }, [isExplore, navigate]);
 
-  /** About returns to the landing experience, which restores the pill. */
+  /**
+   * About always lands on the first section of the intro. When it is already
+   * the current route that means scrolling back to the top — a link to a route
+   * you are on does nothing, which would make the control feel broken.
+   */
   const goToExperience = useCallback(() => {
+    if (isLanding) {
+      scrollToTarget(0, { duration: 0.9 });
+      return;
+    }
     navigate('/');
-  }, [navigate]);
+  }, [isLanding, navigate]);
 
   const accountAction = useCallback(() => {
     if (user) openAccount();
@@ -198,7 +212,15 @@ export function NavShell() {
         className="nav-shell__logo"
         ref={logoRef}
         data-mode={navMode}
-        aria-label="techPlus — home"
+        aria-label="techPlus — back to the start"
+        onClick={(event) => {
+          // Same route: React Router would treat this as a no-op, so take the
+          // visitor to the beginning of the intro explicitly.
+          if (isLanding) {
+            event.preventDefault();
+            scrollToTarget(0, { duration: 0.9 });
+          }
+        }}
       >
         {/* A collapsed rail is 76px wide; the full wordmark cannot fit, so the
             mark stands alone rather than being clipped mid-word. */}

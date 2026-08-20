@@ -17,10 +17,31 @@ export function RootLayout() {
   const location = useLocation();
   const { navMode, sidebarCollapsed } = useUI();
 
-  // Reset scroll between routes and let ScrollTrigger re-measure.
+  /**
+   * Every route starts at its own beginning.
+   *
+   * ScrollTrigger keeps a memory of scroll positions so that pinned layouts
+   * survive a re-measure. Across a route change that memory belongs to a page
+   * that no longer exists — arriving from the pinned intro, it would restore
+   * the intro's offset and drop the visitor into the middle of the store. So
+   * the memory is cleared rather than fought.
+   *
+   * An earlier version tried to detect whether the visitor had started
+   * scrolling and skip the correction if so. That was wrong: reaching the store
+   * by scrolling means the wheel is still turning as the new route mounts, so
+   * the correction was skipped in exactly the case that needed it.
+   */
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    const toTop = () => window.scrollTo({ top: 0, behavior: 'auto' });
+
+    ScrollTrigger.clearScrollMemory();
+    toTop();
+
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      toTop();
+    }, 140);
+
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
 

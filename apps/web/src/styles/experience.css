@@ -584,3 +584,92 @@
 .enter__inner .es-btn {
   margin-top: var(--space-4);
 }
+
+/* ==========================================================================
+   Scroll handoff — the boundary where the intro becomes the store
+   ========================================================================== */
+
+/* No `will-change` / `transform` / `filter` / `contain` on this element.
+   Any of those make it the containing block for `position: fixed` descendants,
+   and ScrollTrigger implements pinning with `position: fixed` — so hinting a
+   compositing layer here silently breaks every pinned section inside the intro.
+   GSAP promotes the layer itself for the duration of the hand-off tween, which
+   is the only moment it is needed. */
+
+.handoff {
+  display: grid;
+  place-items: center;
+  min-height: 48vh;
+  padding: var(--space-16) var(--space-6) var(--space-24);
+}
+
+.handoff__cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-subtle);
+}
+
+.handoff__label {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.handoff__cue svg {
+  animation: hero-bob 2.4s var(--ease-in-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handoff__cue svg {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Closing cue — looks like the primary button, but is not a control.
+   Same accent fill so it reads as the same family; a cyan outline marks it as
+   an instruction rather than something to press.
+   -------------------------------------------------------------------------- */
+
+.enter__cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 50px;
+  padding: 0 var(--space-6);
+  border: 2px solid var(--cyan-400);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  /* Not interactive: no pointer cursor, no hover lift, not selectable. */
+  cursor: default;
+  user-select: none;
+}
+
+.enter__cue svg {
+  flex: none;
+  animation: hero-bob 2.4s var(--ease-in-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter__cue svg {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .enter__cue {
+    height: auto;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    white-space: normal;
+    text-align: left;
+  }
+}

@@ -131,14 +131,16 @@ export function Experience({ onEnterStore }: { onEnterStore: () => void }) {
             Sixty-seven products across thirteen categories — silicon you can hold and codes that
             land in your account. Live stock on every card.
           </p>
-          <Button
-            size="lg"
-            variant="primary"
-            onClick={onEnterStore}
-            rightIcon={<ArrowRight size={17} />}
-          >
-            Start shopping
-          </Button>
+          {/*
+            An instruction, not a control. The store is reached by continuing to
+            scroll, so this reads as a button but deliberately does nothing —
+            anyone who would rather click has the Start shopping button in the
+            hero and Explore in the rail.
+          */}
+          <p className="enter__cue">
+            Scroll down to explore the store
+            <ChevronDown size={18} aria-hidden="true" />
+          </p>
         </div>
       </section>
     </section>
