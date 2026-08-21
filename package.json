@@ -2,7 +2,7 @@
   "name": "estore",
   "private": true,
   "version": "1.0.0",
-  "description": "techPlus E-Store \u2014 full-stack technology storefront (physical + digital products)",
+  "description": "techPlus E-Store — full-stack technology storefront (physical + digital products)",
   "workspaces": [
     "apps/web",
     "apps/admin",
@@ -25,7 +25,8 @@
     "seed:sql": "node scripts/generate-seed-sql.mjs",
     "placeholders": "node scripts/generate-placeholders.mjs",
     "functions:deploy": "npx supabase functions deploy verify-payment moyasar-webhook",
-    "functions:secrets": "npx supabase secrets set --env-file supabase/functions/.env"
+    "functions:secrets": "npx supabase secrets set --env-file supabase/functions/.env",
+    "db:bundle": "node scripts/bundle-sql.mjs"
   },
   "devDependencies": {
     "turbo": "^2.10.11",
